@@ -1,11 +1,16 @@
 import { CatalogProvider, CatalogModel, ProviderUsageResult } from '../types';
 import { fetchOpenAiCompatModelIds } from '../shared/fetchModelIds';
 
+// Source: https://api-docs.deepseek.com/guides/thinking_mode/
+// Both Chat and Messages use low/high/max for thinking depth. The Chat API
+// also accepts none as a mode toggle, but the separate thinking object takes
+// precedence and the native Messages effort field does not accept none.
 const DEEPSEEK_MODELS: CatalogModel[] = [
   {
     id: 'deepseek-v4-pro',
     label: 'DeepSeek V4 Pro',
     capability: {
+      thinking: { effortLevels: ['low', 'high', 'max'] },
       contextWindowTokens: 1_000_000,
       maxOutputTokens: 384_000,
       features: { toolUse: true, structuredOutputs: true },
@@ -15,6 +20,7 @@ const DEEPSEEK_MODELS: CatalogModel[] = [
     id: 'deepseek-flash',
     label: 'DeepSeek V4.1 Flash',
     capability: {
+      thinking: { effortLevels: ['low', 'high', 'max'] },
       contextWindowTokens: 1_000_000,
       maxOutputTokens: 384_000,
       modalities: { input: ['text', 'image'], output: ['text'] },
@@ -25,6 +31,7 @@ const DEEPSEEK_MODELS: CatalogModel[] = [
     id: 'deepseek-v4-flash',
     label: 'DeepSeek V4 Flash',
     capability: {
+      thinking: { effortLevels: ['low', 'high', 'max'] },
       contextWindowTokens: 1_000_000,
       maxOutputTokens: 384_000,
       features: { toolUse: true, structuredOutputs: true },

@@ -79,6 +79,12 @@ Each entry is a `CatalogModel` (see `src/types.ts`):
       codeExecution?: boolean;
       webSearch?: boolean;
     };
+    thinking?: {
+      effortLevels?: string[];
+      budgetTokens?: { min: number; max?: number };
+      alwaysOn?: boolean;
+      allowCombined?: boolean;
+    };
   };
 }
 ```
@@ -122,6 +128,13 @@ document/PDF input — matches the term OpenRouter's own API uses for this).
      provider's models this run rather than guess — note this in the model's
      entry in `agent/model-sources.json` (see below) so a future run knows it's
      still unverified, not deliberately omitted.
+
+7. Preserve and verify each model's thinking capabilities using its official
+   reasoning or thinking guide. Record the native effort values and positive
+   budget range. Include `none` only when accepted as an effort value. Set
+   `alwaysOn` when thinking cannot be disabled and `allowCombined` when both
+   effort and budget can be sent simultaneously. Leave unverified controls
+   unset.
 
 ## Constraints
 

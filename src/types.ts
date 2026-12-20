@@ -31,6 +31,19 @@ export interface ModelFeatures {
   webSearch?: boolean;
 }
 
+/** Documented native controls for a specific model. Omit when the provider
+ *  does not publish the model's controls. */
+export interface ThinkingCapability {
+  /** Accepted model-native effort values (including `none` where supported). */
+  effortLevels?: string[];
+  /** Positive thinking budget range, independent of the request's output limit. */
+  budgetTokens?: { min: number; max?: number };
+  /** True when the provider does not allow turning thinking off. */
+  alwaysOn?: boolean;
+  /** Only true when effort and budget may be sent on the same request. */
+  allowCombined?: boolean;
+}
+
 export interface ModelCapability {
   /** Required when model capability is declared. */
   contextWindowTokens: number;
@@ -44,6 +57,8 @@ export interface ModelCapability {
   /** Fine-grained feature support, when the vendor documents it. Omit
    *  entirely rather than guess. */
   features?: ModelFeatures;
+  /** Provider-documented thinking controls for this model. */
+  thinking?: ThinkingCapability;
 }
 
 export type ApiProtocol = 'openai' | 'anthropic';
