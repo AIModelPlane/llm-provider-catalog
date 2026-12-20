@@ -22,6 +22,7 @@ export type {
   ApiProtocol,
   CatalogModel,
   ModelCapability,
+  ThinkingCapability,
   ModelTokenizer,
   Modality,
   ModalitySupport,

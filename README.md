@@ -40,7 +40,7 @@ export interface CatalogProvider {
   provider: string; // underlying protocol-transform identifier a gateway would route on
   protocols: ApiProtocol[]; // 'openai' | 'anthropic' — which request/response shapes this provider accepts
   baseURLs: Partial<Record<ApiProtocol, string>>; // base URL per supported protocol
-  models: CatalogModel[]; // model id, display label, and capability (context window, max output tokens, tokenizer, modalities, features)
+  models: CatalogModel[]; // model id, display label, and capability (context window, max output tokens, tokenizer, modalities, features, thinking)
   embeddingModels?: CatalogEmbeddingModel[]; // same shape, for providers with an embeddings endpoint
   fetchUsage?(apiKey: string): Promise<ProviderUsageResult>; // optional balance/quota lookup
   fetchModels?(apiKey?: string): Promise<FetchModelsResult>; // optional live model-id lookup
@@ -51,6 +51,15 @@ export interface CatalogProvider {
 `fetchModels`/`fetchEmbeddingModels` are opt-in, per-provider live lookups against the provider's own model-list API — `fetchModels` returns the model ids currently available to a key, plus a parallel `models: DiscoveredModel[]` carrying whatever label/capability data the endpoint publishes (OpenRouter, Novita AI, Google, and Anthropic publish context window and max output tokens; OpenAI publishes none — an unset field means "not published", so prefer the curated `models` list for any model it covers), while `fetchEmbeddingModels` returns full `CatalogEmbeddingModel` objects where the provider's endpoint publishes capability info (currently only OpenRouter).
 
 `ModelCapability` also carries optional multimodal info: `modalities: { input: Modality[]; output: Modality[] }` (`Modality` is `'text' | 'image' | 'audio' | 'video' | 'file'`), omitted entirely for plain text-in/text-out models, and `features: { toolUse?, structuredOutputs?, toolUseWithVision?, codeExecution?, webSearch? }` for well-known cross-vendor capability flags. Both are populated from live data for OpenRouter/Novita AI (their `/models` APIs expose this directly); for other providers they're filled in only when the vendor's own docs explicitly confirm it — an unset field means "unverified," not "unsupported."
+
+Model-level thinking controls are exposed in optional `capability.thinking` (`ThinkingCapability`):
+
+- `effortLevels` lists the effort values accepted by the model, including `none` only if the provider supports it.
+- `budgetTokens` specifies the positive thinking budget range (`min` and, when documented, `max`). A provider may also require the budget to fit within the per-request output-token limit.
+- `alwaysOn: true` indicates that the provider does not support switching thinking off.
+- `allowCombined: true` permits effort and budget in the same request. If both fields exist without this flag, consumers should configure at most one of them.
+
+Thinking controls describe the selected model and should be passed using its native request parameter format. Missing capability data means these controls have not been verified for that model. In this case use the model's normal default behavior.
 
 Full field-level type definitions live in [`src/types.ts`](./src/types.ts).
 
