@@ -16,6 +16,7 @@ import deepseek from './deepseek';
 import kimi from './kimi/kimi';
 import kimiChina from './kimi/kimi-china';
 import kimiCoding from './kimi/kimi-coding';
+import freeai from './freeai';
 
 export type {
   CatalogProvider,
@@ -56,6 +57,7 @@ export const PROVIDER_CATALOG: CatalogProvider[] = [
   kimi,
   kimiChina,
   kimiCoding,
+  freeai,
 ];
 
 export function getCatalogProvider(id: string): CatalogProvider | undefined {

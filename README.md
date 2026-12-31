@@ -29,6 +29,13 @@ if (zaiCoding?.fetchUsage) {
 }
 ```
 
+The `freeai` entry lists the three [FreeAI Auto routes](https://www.freeai.com/docs)
+offline. For the current list of individual models, call
+`getCatalogProvider('freeai')!.fetchModels!(process.env.FREEAI_API_KEY)`.
+Discovery sends the supplied token to FreeAI's models endpoint. When using
+these routes for inference, the selected backend can vary between requests.
+Some [FreeAI providers may train on submitted data](https://www.freeai.com/privacy).
+
 ## What's in a `CatalogProvider`
 
 ```ts
@@ -79,6 +86,7 @@ As of this writing, these providers have **not** been exercised against a live a
 - `kimi` (Kimi / Moonshot AI, International)
 - `kimi-china` (Kimi / Moonshot AI, China)
 - `kimi-coding` (Kimi Code)
+- `freeai` (FreeAI)
 
 ## Contributing
 

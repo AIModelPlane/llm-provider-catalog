@@ -195,6 +195,82 @@ describe('catalog fetchModels', () => {
     jest.restoreAllMocks();
   });
 
+  it('lists the FreeAI Auto routes offline with model-specific controls', () => {
+    const fetchSpy = jest.spyOn(globalThis, 'fetch').mockImplementation();
+    const freeai = getCatalogProvider('freeai')!;
+    expect(freeai.protocols).toEqual(['openai']);
+    expect(freeai.baseURLs.openai).toBe('https://www.freeai.com/api/v1');
+    expect(freeai.models.map((m) => m.id)).toEqual([
+      'auto/coding:free',
+      'auto/chat:free',
+      'auto/reasoning:free',
+    ]);
+    for (const { id, capability } of freeai.models) {
+      expect(capability.contextWindowTokens).toBe(128_000);
+      expect(capability.features?.toolUse).toBe(true);
+      expect(capability.maxOutputTokens).toBeUndefined();
+      expect(capability.thinking?.effortLevels).toEqual(
+        id === 'auto/reasoning:free' ? ['low', 'medium', 'high'] : undefined,
+      );
+    }
+    expect(freeai.reasoning?.openai).toEqual({
+      kind: 'effort-scalar',
+      param: 'reasoning_effort',
+    });
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it('requires a caller-supplied FreeAI token before model discovery', async () => {
+    const fetchSpy = jest.spyOn(globalThis, 'fetch').mockImplementation();
+    for (const key of [undefined, '  ']) {
+      await expect(
+        getCatalogProvider('freeai')!.fetchModels!(key),
+      ).resolves.toEqual({
+        ok: false,
+        provider: 'FreeAI',
+        error: 'apiKey required',
+      });
+    }
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it('discovers FreeAI models without replacing the curated routes', async () => {
+    const fetchSpy = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      Response.json({
+        data: [
+          { id: 'auto/chat:free', name: 'Auto Chat', context_length: 128000 },
+          { id: 'vendor/model:free' },
+        ],
+      }),
+    );
+    const freeai = getCatalogProvider('freeai')!;
+    const result = await freeai.fetchModels!('freeai-key');
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    expect(fetchSpy).toHaveBeenCalledWith(
+      'https://www.freeai.com/api/v1/models',
+      {
+        headers: {
+          Accept: 'application/json',
+          Authorization: 'Bearer freeai-key',
+        },
+      },
+    );
+    expect(result).toEqual({
+      ok: true,
+      provider: 'FreeAI',
+      modelIds: ['auto/chat:free', 'vendor/model:free'],
+      models: [
+        {
+          id: 'auto/chat:free',
+          label: 'Auto Chat',
+          capability: { contextWindowTokens: 128000 },
+        },
+        { id: 'vendor/model:free' },
+      ],
+    });
+    expect(freeai.models).toHaveLength(3);
+  });
+
   it('openai queries its models endpoint via the shared OpenAI-compat helper', async () => {
     const fetchSpy = jest
       .spyOn(globalThis, 'fetch')
